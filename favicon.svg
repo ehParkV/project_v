@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Discover Our Cities">
+  <rect width="32" height="32" rx="6" fill="#1d6fd4"/>
+  <circle cx="16" cy="14" r="6" fill="#ffffff"/>
+  <path d="M16 20c-5 0-9 2.5-9 4.5V26h18v-1.5C25 22.5 21 20 16 20z" fill="#ffffff"/>
+</svg>

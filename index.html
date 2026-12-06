@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>우리 지역 가이드 · Discover Our Cities</title>
+  <meta name="description" content="데이터로 발견하는 우리 지역, AI로 만드는 지역 가이드. 강원 춘천·강릉·삼척·원주의 TourAPI 등록 장소를 탐색합니다." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+
+  <!-- Pretendard (실패 시 CSS 변수에서 시스템 폰트 폴백) -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+    crossorigin="anonymous"
+  />
+
+  <!-- Leaflet 1.9.4 (지도) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#explore">탐색 영역으로 건너뛰기</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="logo" href="#top">Discover Our Cities</a>
+      <nav class="nav" aria-label="주요 메뉴">
+        <a href="#metrics">지표</a>
+        <a href="#cities">도시</a>
+        <a href="#explore">탐색</a>
+        <a href="#notes">유의사항</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 히어로: 브랜드 + 한 헤드라인 + 한 문장 + CTA -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-atmosphere" aria-hidden="true"></div>
+      <div class="shell hero-content">
+        <p class="brand-mark">Discover Our Cities</p>
+        <h1 id="hero-title">우리 지역 가이드</h1>
+        <p class="hero-lead">데이터로 발견하는 우리 지역, AI로 만드는 지역 가이드</p>
+        <p class="hero-purpose">
+          한국관광공사 TourAPI에 등록된 강원 4개 도시의 관광지·문화시설·레포츠를
+          한곳에서 비교하고 찾아볼 수 있도록 만들었습니다.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#explore">지역 탐색하기</a>
+          <a class="btn btn-ghost" href="#cities">도시 특징 보기</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 전체 데이터 요약 지표 -->
+    <section id="metrics" class="section metrics" aria-labelledby="metrics-title">
+      <div class="shell">
+        <div class="section-head">
+          <h2 id="metrics-title">전체 데이터 한눈에</h2>
+          <p>TourAPI <strong>등록 장소</strong> 기준 요약입니다. 실제 지역 전수조사와는 다를 수 있습니다.</p>
+        </div>
+        <div class="metric-grid" id="global-metrics">
+          <article class="metric-tile">
+            <p class="metric-label">전체 등록 장소</p>
+            <p class="metric-value" id="metric-total">—</p>
+          </article>
+          <article class="metric-tile accent-tour">
+            <p class="metric-label">관광지</p>
+            <p class="metric-value" id="metric-tour">—</p>
+          </article>
+          <article class="metric-tile accent-culture">
+            <p class="metric-label">문화시설</p>
+            <p class="metric-value" id="metric-culture">—</p>
+          </article>
+          <article class="metric-tile accent-leisure">
+            <p class="metric-label">레포츠</p>
+            <p class="metric-value" id="metric-leisure">—</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 도시 카드 -->
+    <section id="cities" class="section cities" aria-labelledby="cities-title">
+      <div class="shell">
+        <div class="section-head">
+          <h2 id="cities-title">4개 도시의 데이터 특징</h2>
+          <p>카드를 누르면 해당 도시가 선택되고 아래 탐색 영역으로 이동합니다.</p>
+        </div>
+        <div class="city-grid" id="city-cards"></div>
+      </div>
+    </section>
+
+    <!-- 탐색: 필터 + 결과 지표 + 차트 + 지도 + 목록 -->
+    <section id="explore" class="section explore" aria-labelledby="explore-title">
+      <div class="shell">
+        <div class="section-head">
+          <h2 id="explore-title">지역 탐색</h2>
+          <p>지역·유형·장소명으로 좁혀 보세요. 아래 수치·차트·지도·목록이 함께 바뀝니다.</p>
+        </div>
+
+        <div class="filters" role="search">
+          <label class="field">
+            <span>지역</span>
+            <!-- 도시 옵션은 js/main.js의 CITY_ORDER로 채웁니다. '전체'만 마크업에 둡니다. -->
+            <select id="filter-city" aria-label="지역 필터">
+              <option value="전체">전체</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>콘텐츠 유형</span>
+            <select id="filter-category" aria-label="콘텐츠 유형 필터">
+              <option value="전체">전체</option>
+              <option value="관광지">관광지</option>
+              <option value="문화시설">문화시설</option>
+              <option value="레포츠">레포츠</option>
+            </select>
+          </label>
+          <label class="field field-grow">
+            <span>장소명 검색</span>
+            <input id="filter-search" type="search" placeholder="예: 해변, 박물관, 케이블카" aria-label="장소명 검색" />
+          </label>
+          <button type="button" class="btn btn-secondary" id="filter-reset">필터 초기화</button>
+        </div>
+
+        <div class="result-banner" id="result-banner" aria-live="polite">
+          <div>
+            <p class="eyebrow">필터링된 결과</p>
+            <p class="result-summary" id="result-summary">불러오는 중…</p>
+          </div>
+          <div class="result-breakdown" id="result-breakdown"></div>
+        </div>
+
+        <p class="empty-msg" id="empty-msg" hidden>조건에 맞는 장소가 없습니다. 필터나 검색어를 바꿔 보세요.</p>
+        <p class="error-msg" id="error-msg" hidden>데이터를 불러오지 못했습니다. 네트워크 상태를 확인하거나 페이지를 새로고침해 주세요.</p>
+
+        <div class="panels" id="explore-panels">
+          <div class="panel">
+            <h3>도시 × 유형 등록 건수</h3>
+            <canvas id="chart-counts" aria-label="도시별 유형 건수 차트"></canvas>
+          </div>
+          <div class="panel">
+            <h3>유형 구성 비율</h3>
+            <canvas id="chart-ratio" aria-label="유형 비율 차트"></canvas>
+          </div>
+          <div class="panel panel-map">
+            <h3>장소 위치 지도</h3>
+            <p class="map-note" id="map-note"></p>
+            <div id="map" role="region" aria-label="OpenStreetMap 기반 장소 지도"></div>
+          </div>
+          <div class="panel panel-list">
+            <h3>장소 목록</h3>
+            <div class="table-wrap">
+              <table class="place-table">
+                <thead>
+                  <tr>
+                    <th scope="col">장소명</th>
+                    <th scope="col">지역</th>
+                    <th scope="col">콘텐츠 유형</th>
+                    <th scope="col">주소</th>
+                  </tr>
+                </thead>
+                <tbody id="place-tbody"></tbody>
+              </table>
+            </div>
+            <div class="pager" id="pager"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="notes" class="section notes" aria-labelledby="notes-title">
+      <div class="shell narrow">
+        <h2 id="notes-title">데이터 출처와 해석 시 유의사항</h2>
+        <ul>
+          <li>출처: <strong>한국관광공사 TourAPI</strong>에 등록된 장소 정보입니다.</li>
+          <li>이 사이트 수치는 <strong>실제 지역 전수조사·전체 시설 목록과 같지 않을 수</strong> 있습니다.</li>
+          <li>좌표 이상치는 <strong>통계와 목록에는 포함</strong>하고, <strong>지도에서는 제외</strong>합니다.</li>
+          <li>지도 타일: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p><strong>Discover Our Cities</strong> · 우리 지역 가이드</p>
+      <p>한국관광공사 TourAPI 등록 데이터 기반 · 사진은 사용하지 않습니다.</p>
+    </div>
+  </footer>
+
+  <!-- Chart.js 4.4.1 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <!-- Leaflet 1.9.4 -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
